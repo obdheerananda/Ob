@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමය - Complete Database Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+           	apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+  };
+
+			
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        const auth = getAuth(app);
+
+        window.db = db;
+        window.storage = storage;
+        window.auth = auth;
+        window.firestore = { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, getDoc };
+        window.storageRef = { ref, uploadBytes, getDownloadURL, deleteObject };
+        window.firebaseAuth = { signInWithEmailAndPassword, signOut, onAuthStateChanged };
+    </script>
+
+    <style>
+        :root {
+            --primary: #1e3c72;
+            --secondary: #2a5298;
+            --accent: #e74c3c;
+            --accent-hover: #c0392b;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #666;
+            --gold: #FFD700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans Sinhala', sans-serif; line-height: 1.8; color: var(--dark); overflow-x: hidden; }
+
+        .loader {
+            display: none;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-right: 6px;
+            padding-left: 6px;
+            padding-top: 1px;
+            padding-bottom: 1px;
+        }
+
+        .nav-links { display: flex; list-style: none; gap: 2rem; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 600; font-size: 0.95rem; position: relative; transition: all 0.3s; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: white; transition: width 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { opacity: 0.9; }
+
+        .lang-switcher-nav {
+            display: flex;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-left: 1rem;
+        }
+        .lang-btn {
+            padding: 5px 12px;
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+        }
+        .lang-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: var(--primary);
+        }
+        .lang-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+        /* Bank Details Banner */
+        .bank-details-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem 5%;
+            margin-top: 70px;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--gold);
+        }
+        
+        .bank-details-banner::before {
+            content: '🏦';
+            position: absolute;
+            left: 10%;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: floatBank 3s ease-in-out infinite;
+        }
+        
+        @keyframes floatBank {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .bank-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .bank-item {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .bank-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-right: 0.5rem;
+        }
+        
+        .bank-value {
+            font-weight: 900;
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.7) 0%, rgba(42, 82, 152, 0.7) 100%), 
+                        url('./images/school.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: white;
+            padding: 4rem 5% 6rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: auto;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/></svg>');
+            opacity: 0.5;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-100px) rotate(360deg); } }
+
+        .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+        .hero h1 { font-size: 2.8rem; margin-bottom: 1rem; font-weight: 900; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); line-height: 1.3; }
+        .hero-subtitle { font-size: 1.3rem; margin-bottom: 1rem; opacity: 0.95; font-weight: 500; }
+        .hero-description { font-size: 1rem; margin-bottom: 2rem; opacity: 0.9; line-height: 1.8; }
+
+        /* CIRCLE LOGO STYLES */
+        .logo-container {
+            margin-bottom: 1.5rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.8);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 8px rgba(255,255,255,0.1);
+            overflow: hidden;
+            margin: 0 auto;
+            background: white;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .logo-circle:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 12px rgba(255,255,255,0.15);
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            pointer-events: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+        }
+
+        /* Latest Event Box - Previous Design */
+        .latest-event-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2.5rem auto 1rem;
+            max-width: 900px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .latest-event-box:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .latest-event-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700);
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s;
+            animation: borderRotate 3s linear infinite;
+        }
+
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .latest-event-box:hover::before {
+            opacity: 1;
+        }
+
+        .latest-event-label {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            animation: pulse-badge 2s infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6); }
+        }
+
+        .latest-event-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.4s;
+        }
+
+        .latest-event-box:hover .latest-event-image {
+            transform: scale(1.02);
+        }
+
+        .latest-event-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .latest-event-description {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            opacity: 0.95;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .latest-event-admin {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+        }
+
+        .btn-primary { 
+            background: var(--accent); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4); 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.5); 
+            background: var(--accent-hover); 
+        }
+        .btn-secondary { 
+            background: white; 
+            color: var(--primary); 
+            margin-left: 1rem; 
+            border: 2px solid white;
+        }
+        .btn-secondary:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3); 
+            background: transparent;
+            color: white;
+        }
+        .btn-small {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        section { padding: 5rem 5%; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        .section-header { text-align: center; margin-bottom: 3rem; }
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+            font-weight: 900;
+        }
+        .section-title::after { content: ''; display: block; width: 80px; height: 4px; background: var(--accent); margin: 15px auto 0; border-radius: 2px; }
+        .section-subtitle { color: var(--gray); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+        /* Mission Section */
+        .mission { background: white; position: relative; }
+        .mission-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 3rem;
+            border-radius: 20px;
+            border-left: 6px solid var(--secondary);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .mission-box::before { content: '"'; position: absolute; top: -20px; right: 20px; font-size: 150px; color: rgba(30, 60, 114, 0.1); font-family: serif; line-height: 1; }
+        .mission-text { font-size: 1.5rem; color: var(--primary); font-weight: 800; margin-bottom: 1rem; line-height: 1.8; }
+        .mission-details { color: var(--gray); font-size: 1.25rem; line-height: 3; }
+
+        /* Goals Grid */
+        .goals { background: var(--light); }
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .goal-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.4s;
+            border-top: 5px solid var(--secondary);
+            position: relative;
+            overflow: hidden;
+        }
+        .goal-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            opacity: 0; transition: opacity 0.3s; z-index: 0;
+        }
+        .goal-card:hover::before { opacity: 1; }
+        .goal-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
+        .goal-card:hover * { color: white; position: relative; z-index: 1; }
+
+        .goal-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        .goal-card h3 { color: var(--primary); margin-bottom: 0.8rem; font-size: 1.3rem; font-weight: 700; }
+        .goal-card p { color: var(--gray); line-height: 1.8; }
+        .goal-card:hover p { color: rgba(255,255,255,0.9); }
+
+        /* Timeline Section */
+        .timeline-section { background: white; }
+        .timeline { position: relative; max-width: 800px; margin: 3rem auto; padding: 2rem 0; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 4px; height: 100%; background: linear-gradient(to bottom, var(--primary), var(--accent)); border-radius: 2px;
+        }
+
+        .timeline-item { margin-bottom: 3rem; position: relative; width: 50%; padding: 0 2rem; }
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; }
+
+        .timeline-dot {
+            position: absolute; width: 24px; height: 24px; background: var(--accent);
+            border: 4px solid white; border-radius: 50%; top: 0; box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.2);
+        }
+        .timeline-item:nth-child(odd) .timeline-dot { right: -12px; }
+        .timeline-item:nth-child(even) .timeline-dot { left: -12px; }
+
+        .timeline-content {
+            background: white; padding: 1.8rem; border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1); border: 2px solid #e0e0e0; transition: all 0.3s;
+        }
+        .timeline-content:hover { border-color: var(--secondary); transform: scale(1.02); }
+        .timeline-year { display: inline-block; background: var(--accent); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-weight: 900; font-size: 1.1rem; margin-bottom: 0.8rem; }
+        .timeline-content h3 { color: var(--primary); margin-bottom: 0.8rem; font-size: 1.3rem; }
+        .timeline-content ul { list-style: none; color: var(--gray); line-height: 2; }
+        .timeline-content li::before { content: '✓ '; color: var(--accent); font-weight: bold; }
+
+        /* Gallery Section */
+        .gallery {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; position: relative; overflow: hidden;
+        }
+        .gallery .section-title { color: white; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .gallery-item {
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2); border-radius: 15px; height: 280px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.4s; position: relative; overflow: hidden;
+            text-decoration: none;
+        }
+        .gallery-item::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%); transition: 0.5s;
+        }
+        .gallery-item:hover::before { transform: translateX(100%); }
+        .gallery-item:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(255,255,255,0.5); box-shadow: 0 15px 40px rgba(0,0,0,0.4); background: rgba(255,255,255,0.2); }
+        .gallery-icon { font-size: 4rem; margin-bottom: 1rem; transition: transform 0.3s; }
+        .gallery-item:hover .gallery-icon { transform: scale(1.2); }
+        .gallery-caption { font-weight: 700; font-size: 1.2rem; color: white; text-align: center; padding: 0 1rem; }
+        .gallery-arrow { 
+            position: absolute; 
+            bottom: 20px; 
+            opacity: 0; 
+            transition: all 0.3s;
+            font-size: 1.5rem;
+        }
+        .gallery-item:hover .gallery-arrow { opacity: 1; transform: translateX(5px); }
+
+        /* Donors Section */
+        .donors { background: var(--light); }
+        .donor-categories { margin-top: 3rem; }
+        .donor-category {
+            background: white; padding: 2rem; border-radius: 15px; margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08); border-left: 5px solid;
+        }
+        .donor-category:nth-child(1) { border-left-color: #FFD700; }
+        .donor-category:nth-child(2) { border-left-color: #C0C0C0; }
+        .donor-category:nth-child(3) { border-left-color: #CD7F32; }
+        .donor-category h3 { font-size: 1.4rem; margin-bottom: 1.5rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .donor-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .donor-tag {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; padding: 0.6rem 1.4rem; border-radius: 25px; font-size: 0.95rem;
+            font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s;
+        }
+        .donor-tag:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+        /* Sponsorship Section */
+        .sponsorship { background: white; }
+        .sponsor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .sponsor-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, white 100%); padding: 2.5rem;
+            border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid transparent; transition: all 0.4s; position: relative; overflow: hidden;
+        }
+        .sponsor-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+        .sponsor-card:hover { border-color: var(--secondary); transform: translateY(-5px); }
+        .sponsor-amount { font-size: 2.2rem; color: var(--accent); font-weight: 900; margin: 1.5rem 0; }
+        .sponsor-card h3 { color: var(--primary); font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .sponsor-card p { color: var(--gray); margin-bottom: 1rem; }
+        .sponsor-card small { color: var(--secondary); font-weight: 600; display: block; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #ccc; }
+
+        /* Modal Styles */
+        .modal {
+            display: none; position: fixed; z-index: 3000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px); overflow-y: auto;
+        }
+        .modal-content {
+            background: white; margin: 3% auto; width: 90%; max-width: 650px;
+            border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.4s; overflow: hidden;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h2 { margin: 0; font-size: 1.5rem; }
+        .close { font-size: 32px; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .close:hover { opacity: 0.8; transform: rotate(90deg); }
+
+        .modal-body { padding: 2.5rem; }
+        .form-note {
+            background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem;
+            margin-bottom: 1.5rem; border-radius: 0 8px 8px 0; color: #856404; font-size: 0.95rem;
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+        .form-group label { display: block; margin-bottom: 0.6rem; color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+        .required { color: var(--accent); }
+        .form-control {
+            width: 100%; padding: 0.9rem 1rem; border: 2px solid #e0e0e0; border-radius: 10px;
+            font-family: 'Noto Sans Sinhala', sans-serif; font-size: 1rem; transition: all 0.3s; background: #fafafa;
+        }
+        .form-control:focus { outline: none; border-color: var(--secondary); background: white; box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+
+        .file-upload-wrapper { position: relative; overflow: hidden; display: block; }
+        .file-upload-input { position: absolute; left: -9999px; }
+        .file-upload-label {
+            display: block; padding: 1.2rem; background: #f0f4f8; border: 2px dashed var(--secondary);
+            border-radius: 10px; text-align: center; color: var(--primary); cursor: pointer; transition: all 0.3s; font-weight: 500;
+        }
+        .file-upload-label:hover { background: #e3f2fd; border-color: var(--accent); }
+        .file-name-display {
+            margin-top: 0.8rem; padding: 0.5rem; background: #e8f5e9; border-radius: 5px;
+            color: #2e7d32; font-size: 0.9rem; display: none;
+        }
+        .submit-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white; padding: 1.2rem; border: none; border-radius: 10px; font-size: 1.2rem;
+            font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Noto Sans Sinhala', sans-serif; position: relative;
+        }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .success-msg {
+            display: none; background: #d4edda; color: #155724; padding: 1rem;
+            border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #28a745; text-align: center;
+        }
+        .error-msg {
+            display: none; background: #f8d7da; color: #721c24; padding: 1rem;
+            border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #dc3545;
+        }
+
+        /* Bank Info in Form */
+        .bank-info-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid var(--secondary);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bank-info-box::before {
+            content: '🏦';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            opacity: 0.1;
+        }
+        
+        .bank-info-title {
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+        
+        .bank-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .bank-detail-label {
+            color: var(--gray);
+            font-weight: 600;
+        }
+        
+        .bank-detail-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        /* Admin Panel */
+        .admin-panel { display: none; background: white; padding: 2rem; border-radius: 15px; margin: 2rem auto; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        .data-table th { background: var(--primary); color: white; font-weight: 700; }
+        .data-table tr:hover { background: #f5f5f5; }
+        .receipt-link { color: var(--secondary); text-decoration: none; font-weight: 600; }
+        .receipt-link:hover { text-decoration: underline; }
+        .badge { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+
+        /* Login Modal */
+        .login-modal {
+            display: none;
+            position: fixed;
+            z-index: 4000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .login-box {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-box h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Gallery Detail Pages (Separate Pages) */
+        .gallery-page {
+            display: none;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .gallery-page-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 8rem 5% 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .gallery-page-header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .gallery-page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 100px;
+            left: 5%;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+
+        .gallery-page-content {
+            padding: 4rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-description {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 3rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            font-size: 1.1rem;
+            color: var(--gray);
+            line-height: 1.9;
+        }
+
+        .gallery-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-img-wrapper {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            aspect-ratio: 4/3;
+        }
+
+        .gallery-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .gallery-img-wrapper:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-img-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-img-wrapper:hover .gallery-img-delete {
+            display: flex;
+        }
+
+        .admin-upload-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border: 3px dashed var(--secondary);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .admin-upload-box h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .upload-btn-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-btn {
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            font-size: 1rem;
+        }
+
+        .upload-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Main Content Hidden State */
+        .main-content {
+            display: block;
+        }
+
+        .main-content.hidden {
+            display: none;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white; text-align: center; padding: 6rem 5%; position: relative; overflow: hidden;
+        }
+        .final-cta::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+        }
+        @keyframes moveBackground { 0% { transform: translate(0, 0); } 100% { transform: translate(30px, 30px); } }
+        .final-cta .container { position: relative; z-index: 1; }
+        .final-cta h2 { font-size: 2.8rem; margin-bottom: 1.5rem; font-weight: 900; }
+        .final-cta > p { font-size: 1.3rem; margin-bottom: 3rem; opacity: 0.95; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 2; }
+
+        .benefits-box {
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 2.5rem;
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); max-width: 600px; margin: 0 auto 3rem; text-align: left;
+        }
+        .benefits-box h3 { text-align: center; margin-bottom: 1.5rem; font-size: 1.4rem; }
+        .benefits-list { list-style: none; }
+        .benefits-list li { padding: 0.8rem 0; padding-left: 2rem; position: relative; font-size: 1.1rem; }
+        .benefits-list li::before {
+            content: '✓'; position: absolute; left: 0; color: #fff; font-weight: 900;
+            width: 28px; height: 28px; background: rgba(255,255,255,0.3); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+        .contact-info { margin-top: 2rem; font-size: 1rem; opacity: 0.9; }
+
+        /* Footer */
+        footer { background: var(--primary); color: white; text-align: center; padding: 3rem 5%; }
+        footer p { margin-bottom: 0.5rem; opacity: 0.9; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .bank-details-banner { font-size: 0.9rem; padding: 0.6rem 3%; }
+            .bank-info { gap: 0.5rem; }
+            .bank-item { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+            .hero { margin-top: 0; padding-top: 8rem; }
+            .hero h1 { font-size: 1.8rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .latest-event-box {
+                padding: 1.5rem;
+                margin: 1.5rem auto;
+            }
+            .latest-event-title {
+                font-size: 1.4rem;
+            }
+            .latest-event-description {
+                font-size: 0.95rem;
+            }
+            .latest-event-image {
+                max-height: 200px;
+            }
+            .section-title { font-size: 1.8rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .goals-grid { grid-template-columns: 1fr; }
+            .timeline::before { left: 30px; }
+            .timeline-item { width: 100%; left: 0 !important; padding-left: 80px; text-align: left !important; }
+            .timeline-dot { left: 20px !important; right: auto !important; }
+            .btn-secondary { margin-left: 0; margin-top: 1rem; display: block; }
+            .admin-header { flex-direction: column; align-items: flex-start; }
+            .logo-circle {
+                width: 80px;
+                height: 80px;
+            }
+            .logo-glow {
+                width: 100px;
+                height: 100px;
+            }
+            .gallery-page-header h1 {
+                font-size: 1.8rem;
+            }
+            .back-btn {
+                top: 80px;
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            .lang-switcher-nav {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+            .bank-detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" data-si="🏫 ශ්‍රී ධීරානන්ද විදුහල" data-en="🏫 Sri Dhieraananda College" onclick="showMainPage(); return false;">🏫 ශ්‍රී ධීරානන්ද විදුහල</a>
+            <ul class="nav-links">
+                <li><a href="#mission" data-si="දැක්ම" data-en="Vision">දැක්ම</a></li>
+                <li><a href="#goals" data-si="අරමුණු" data-en="Goals">අරමුණු</a></li>
+                <li><a href="#timeline" data-si="සංවර්ධනය" data-en="Development">සංවර්ධනය</a></li>
+                <li><a href="#gallery" data-si="ගැලරිය" data-en="Gallery">ගැලරිය</a></li>
+                <li><a href="#donors" data-si="දායකයින්" data-en="Donors">දායකයින්</a></li>
+                <li><a href="#" onclick="openModal(); return false;" data-si="සාමාජිකත්වය" data-en="Membership">සාමාජිකත්වය</a></li>
+                <li>
+                    <div class="lang-switcher-nav">
+                        <button class="lang-btn active" onclick="switchLanguage('si')" id="btn-si">සිංහල</button>
+                        <button class="lang-btn" onclick="switchLanguage('en')" id="btn-en">English</button>
+                    </div>
+                </li>
+                <li><a href="#" onclick="openLoginModal(); return false;" style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.85rem;" data-si="Admin" data-en="Admin">Admin</a></li>
+            </ul>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <!-- Bank Details Banner -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-box">
+            <h2 data-si="Admin Login" data-en="Admin Login">Admin Login</h2>
+            <div class="form-group">
+                <label data-si="ඊමේළ (Email)" data-en="Email">ඊමේළ (Email)</label>
+                <input type="email" id="adminEmail" class="form-control" placeholder="admin@example.com">
+            </div>
+            <div class="form-group">
+                <label data-si="මුරපදය (Password)" data-en="Password">මුරපදය (Password)</label>
+                <input type="password" id="adminPassword" class="form-control" placeholder="********">
+            </div>
+            <div id="loginError" style="color: var(--accent); margin-bottom: 1rem; display: none;" data-si="වලංගු නොවන තොරතුරු" data-en="Invalid credentials">වලංගු නොවන තොරතුරු</div>
+            <button onclick="loginAdmin()" class="submit-btn" data-si="Login" data-en="Login">Login</button>
+            <button onclick="closeLoginModal()" class="btn btn-secondary" style="width: 100%; margin-top: 1rem; border-color: #ddd; color: #666;" data-si="අවලංගු කරන්න" data-en="Cancel">අවලංගු කරන්න</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+
+        <!-- Hero Section with Latest Event Box Inside -->
+        <section class="hero">
+            <div class="hero-content">
+                <!-- CIRCLE LOGO -->
+                <div class="logo-container">
+                    <div class="logo-glow"></div>
+                    <div class="logo-circle">
+                        <img src="./images/logo.jpg" alt="School Logo">
+                    </div>
+                </div>
+
+                <h1 data-si="ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමය" data-en="Sri Dhieraananda College Old Students Association">ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමය</h1>
+                <p class="hero-subtitle" data-si="අපේ පාසල, අපේ උරුමය, අපේ අනාගතය" data-en="Our School, Our Heritage, Our Future">අපේ පාසල, අපේ උරුමය, අපේ අනාගතය</p>
+                <p class="hero-description">
+                    <span data-si="දේශීය හා විදේශගත ආදි ශිෂ්‍යයින්ගේ එකමුතුවෙන්" data-en="Uniting local and international alumni"></span><br>
+                    <span data-si="අපගේ පාසල උසස් කිරීම සඳහා වන ඒකාබද්ධ ප්‍රයත්නය" data-en="A collaborative effort to uplift our school"></span>
+                </p>
+
+                <div>
+                    <a href="#" class="btn btn-primary" onclick="openModal(); return false;" data-si="සාමාජිකත්වය ලබාගන්න" data-en="Get Membership">සාමාජිකත්වය ලබාගන්න</a>
+                    <a href="#mission" class="btn btn-secondary" data-si="තවත් දැනගන්න" data-en="Learn More">තවත් දැනගන්න</a>
+                </div>
+
+                <!-- Latest Event Box - INSIDE HERO SECTION -->
+                <div class="latest-event-box" id="latestEventBox">
+                    <span class="latest-event-label" data-si=" නවතම සිදුවීම" data-en=" Latest Event"> නවතම සිදුවීම</span>
+                    <img src="./images/latest-event.jpg" alt="Latest Event" class="latest-event-image" id="latestEventImg" onclick="openLatestEventDetail()">
+                    <h3 class="latest-event-title" id="latestEventTitle" data-si="වාර්ෂික ආදි ශිෂ්‍ය රැස්වීම 2026" data-en="Annual Alumni Meeting 2026">විද්‍යාලීය ශිෂ්‍යනායක බැජ් පැළඳවීම- 2026</h3>
+                    <p class="latest-event-description" id="latestEventDesc" data-si="පෙබරවාරි 6 වන දින පාසල් පරිශ්‍රයේදී පැවැත්වීමට නියමිත අපගේ දූ දරුවගේෙ ශිෂ්‍යනායක බැජ් පැළඳමේ උත්සවයට සහභාගි වී ඔවුනට දිරි දෙන්න." data-en="Join us on February 6 th at the school premises for our annual prefect bages giving ceramony successful with everyone's participation.">
+                        පෙබරවාරි 6 වන දින පාසල් පරිශ්‍රයේදී පැවැත්වීමට නියමිත අපගේ දූ දරුවගේ වාර්ෂික ශිෂ්‍යනායක බැජ් පැළඳවීමට සහභාගීත්වයෙන් දිරිදෙන්න .
+                    </p>
+                    <a href="#" onclick="openLatestEventDetail(); return false;" class="btn btn-primary btn-small" data-si="තවත් බලන්න →" data-en="View More →">තවත් බලන්න →</a>
+
+                    <!-- Admin Upload Section (Hidden by default) -->
+                    <div class="latest-event-admin" id="latestEventAdmin">
+                        <p style="color: rgba(255,255,255,0.8); margin-bottom: 1rem; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 1rem;">
+                            <strong>Admin:</strong> Latest Event එක update කිරීම
+                        </p>
+                        <div class="form-row" style="margin-bottom: 1rem;">
+                            <div class="form-group" style="margin-bottom: 0.5rem;">
+                                <input type="text" id="adminEventTitleInput" class="form-control" placeholder="මාතෘකාව" style="background: rgba(255,255,255,0.9);">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0.5rem;">
+                                <input type="file" id="adminEventImageInput" accept="image/*" class="form-control" style="background: rgba(255,255,255,0.9); padding: 0.5rem;">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <textarea id="adminEventDescInput" class="form-control" rows="2" placeholder="විස්තරය" style="background: rgba(255,255,255,0.9);"></textarea>
+                        </div>
+                        <button onclick="quickUpdateLatestEvent()" class="btn btn-primary btn-small">Update Latest Event</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mission Section -->
+        <section class="mission" id="mission">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="ප්‍රධාන අරමුණ" data-en="Main Objective">ප්‍රධාන අරමුණ</h2>
+                    <p class="section-subtitle" data-si="අපගේ පාසල වෙනුවෙන් සමාජ වගකීම" data-en="Social responsibility for our school">අපගේ පාසල වෙනුවෙන් සමාජ වගකීම</p>
+                </div>
+                <div class="mission-box">
+                    <p class="mission-text" data-si="අපගේ පාසලෙන් ඉගෙන ගෙන, පිට නගරයේ පාසල් සොයා යන දරුවන්ගේ ප්‍රමාණය අවම කිරීම" data-en="Minimizing the number of children leaving for schools in other cities after studying at our school">
+                        "අපගේ පාසලෙන් ඉගෙන ගෙන, පිට නගරයේ පාසල් සොයා යන දරුවන්ගේ ප්‍රමාණය අවම කිරීම"
+                    </p>
+                    <p class="mission-details" data-si="පාසලේ පහසුකම් හා අධ්‍යාපනික ගුණාත්මකභාවය ඉහළ නැංවීම තුළින්, දරුවන්ට ශ්‍රී ධීරානන්ද විදුහලේදීම මහත් ඉදිරි අනාගතයක් ගොඩනැගිය හැකි බව අප විශ්වාස කරමු. පිට පාසල් වෙත යන දරුවන් ඉන් වලකා අපගේ පාසලේදීම විශිෂ්ට අධ්‍යාපනයක් ලබාදීම ප්‍රධාන ඉලක්කයයි." data-en="By improving school facilities and educational quality, we believe children can build a great future at Sri Dhieraananda itself. Our main goal is to prevent children from going to other schools and provide excellent education here.">
+                        පාසලේ පහසුකම් හා අධ්‍යාපනික ගුණාත්මකභාවය ඉහළ නැංවීම තුළින්, දරුවන්ට ශ්‍රී ධීරානන්ද විදුහලේදීම මහත් ඉදිරි අනාගතයක් ගොඩනැගිය හැකි බව අප විශ්වාස කරමු. පිට පාසල් වෙත යන දරුවන් ඉන් වලකා අපගේ පාසලේදීම විශිෂ්ට අධ්‍යාපනයක් ලබාදීම ප්‍රධාන ඉලක්කයයි.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Goals Section -->
+        <section class="goals" id="goals">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="අපේක්ෂිත සංවර්ධන අරමුණු" data-en="Expected Development Goals">අපේක්ෂිත සංවර්ධන අරමුණු</h2>
+                    <p class="section-subtitle" data-si="ඔබගේ දායකත්වය තුළින් අපට හැකියාව ලැබෙනුයේ පාසල් දූ දරුවන්ගේ පහසුකම් ‍වැඩි දියුණු කිරීම හා පාසල උසස් මට්මකට ගෙන ඒමටයි" data-en="Your contribution enables us to improve facilities for school children and elevate the school to a higher level.">ඔබගේ දායකත්වය තුළින් අපට හැකියාව ලැබෙනුයේ පාසල් දූ දරුවන්ගේ පහසුකම් ‍වැඩි දියුණු කිරීම හා පාසල උසස් මට්මකට ගෙන ඒමටයි</p>
+                </div>
+
+                <div class="goals-grid">
+                    <div class="goal-card">
+                        <span class="goal-icon">🏟️</span>
+                        <h3 data-si="ක්‍රීඩා පිටිය" data-en="Sports Ground">ක්‍රීඩා පිටිය</h3>
+                        <p data-si="නවීන පහසුකමින් යුත් පූර්ණ ප්‍රමාණයේ ක්‍රීඩා පිටියක් ඉදිකිරීම. සියළු තරඟ සඳහා අවශ්‍ය පහසුකම් සමඟින්." data-en="Constructing a full-size sports ground with modern facilities and all necessary amenities for competitions.">නවීන පහසුකමින් යුත් පූර්ණ ප්‍රමාණයේ ක්‍රීඩා පිටියක් ඉදිකිරීම. සියළු තරඟ සඳහා අවශ්‍ය පහසුකම් සමඟින්.</p>
+                    </div>
+
+                    <div class="goal-card">
+                        <span class="goal-icon">🏢</span>
+                        <h3 data-si="ගෘහස්ඨ ක්‍රීඩාංගනය" data-en="Indoor Sports Complex">ගෘහස්ඨ ක්‍රීඩාංගනය</h3>
+                        <p data-si="වැසි, පීඩන ආදී කාලගුණ තත්ත්ව නොබලා ක්‍රීඩා කටයුතු සිදුකළ හැකි වහලයක් සහිත බහුකාර්ය ශාලාවක්." data-en="A multi-purpose hall with a roof to conduct sports activities regardless of weather conditions.">වැසි, පීඩන ආදී කාලගුණ තත්ත්ව නොබලා ක්‍රීඩා කටයුතු සිදුකළ හැකි වහලයක් සහිත බහුකාර්ය ශාලාවක්.</p>
+                    </div>
+
+                    <div class="goal-card">
+                        <span class="goal-icon">🏊</span>
+                        <h3 data-si="පිහිණුම් තටාකය" data-en="Swimming Pool">පිහිණුම් තටාකය</h3>
+                        <p data-si="ඔලිම්පික් ප්‍රමිතියේ පිහිණුම් පුහුණුව සඳහා නවීන පිහිණුම් තටාකයක් සහ වෙනත් පහසුකම්." data-en="An Olympic-standard swimming pool with modern facilities for training.">ඔලිම්පික් ප්‍රමිතියේ පිහිණුම් පුහුණුව සඳහා නවීන පිහිණුම් තටාකයක් සහ වෙනත් පහසුකම්.</p>
+                    </div>
+
+                    <div class="goal-card">
+                        <span class="goal-icon">🚌</span>
+                        <h3 data-si="පාසල් බස් රථ සේවාව" data-en="School Bus Service">පාසල් බස් රථ සේවාව</h3>
+                        <p data-si="පාසල් අධ්‍යාපන චාරිකා සහ ක්‍රීඩා තරඟ වලට යාමට සිසුන්ට පහසුකම් සපයන, සුරක්ෂිත සහ නිසි නඩත්තුවෙන් යුත් බස් රථ පහසුකම්." data-en="Safe and well-maintained bus facilities for educational tours and sports competitions.">පාසල් අධ්‍යාපන චාරිකා සහ ක්‍රීඩා තරඟ වලට යාමට සිසුන්ට පහසුකම් සපයන, සුරක්ෂිත සහ නිසි නඩත්තුවෙන් යුත් බස් රථ පහසුකම්.</p>
+                    </div>
+
+                    <div class="goal-card">
+                        <span class="goal-icon">🌳</span>
+                        <h3 data-si="ඉඩම් සංවර්ධනය" data-en="Land Development">ඉඩම් සංවර්ධනය</h3>
+                        <p data-si="පාසල අවට පරිත්‍යාගශීලීන්ගෙන් හා වෙනත් සුදුසු මූලාශ්‍රවලින් ඉඩම් ලබාගෙන පුළුල් කිරීම." data-en="Expanding by acquiring land from donors and other suitable sources.">පාසල අවට පරිත්‍යාගශීලීන්ගෙන් හා වෙනත් සුදුසු මූලාශ්‍රවලින් ඉඩම් ලබාගෙන පුළුල් කිරීම.</p>
+                    </div>
+
+                    <div class="goal-card">
+                        <span class="goal-icon">⚽</span>
+                        <h3 data-si="ක්‍රීඩා අනුග්‍රහය" data-en="Sports Sponsorship">ක්‍රීඩා අනුග්‍රහය</h3>
+                        <p data-si="දරුවන්ගේ ක්‍රීඩා කටයුතු සඳහා පිරිවැටුම්, ඇඳුම් පැළඳුම්, උපකරණ සහ පුහුණුකරුවන්ගේ දීමනා." data-en="Nutrition, uniforms, equipment, and coaches' allowances for children's sports activities.">දරුවන්ගේ ක්‍රීඩා කටයුතු සඳහා පිරිවැටුම්, ඇඳුම් පැළඳුම්, උපකරණ සහ පුහුණුකරුවන්ගේ දීමනා.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Sections -->
+        <section class="timeline-section" id="timeline">
+            <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">සංවර්ධන කාලරේඛාව</h2>
+                <p class="section-subtitle">ආදි ශිෂ්‍ය සංගමය විසින් 2023-2025 කාලසීමාවේ සිදුකල  කාර්යයන්</p>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-year">2023</span>
+                        <h3>&nbsp;</h3>
+                        <ul>
+				<li>කොවිඩ් තත්වය හමුවේ දරුවන්ගේ දෑත් සේදීම සඳහා සින්ක් සහ ටැප් සවිකිරීම</li>
+			   	<li>ලෝක ගුරු දිනය වෙනුවෙන් ගුරුමණ්ඩලය වෙනුවෙන් චාරිකාවක් සඳහා දායකත්වය දැරීම</li>
+				<li>බොක්සිං ක්‍රීඩාව සඳහා දායකත්වය දැරීම </li>
+				<li>දෙනුවර ක්‍රිකට් ක්‍රීඩාවලිය සඳහා දායකත්වය දැරීම </li>
+				<li>ඉංග්‍රීසි භාෂා දින තරඟාවලිය සඳහා දායකත්වය දැරීම </li>
+				<li>ශිෂ්‍යභට කණ්ඩායම වෙනුවෙන් පරිත්‍යාග</li>
+				<li>දුෂ්කරතා සහිත දරුවන් 4 සඳහා දායකත්වය දැරීම </li>
+				<li>ලේ දන්දීමේ වැඩසටහනෙහි දායකත්වය දැරීම </li>
+				<li> මියැසි ධීරා සංගීත ප්‍රසංගය දායකත්වය දැරීම </li>
+                           	
+                            	
+                      </ul>
+                  </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-year">2024</span>
+                        <h3>&nbsp;</h3>
+                        <ul>
+				<li>1 ශ්‍රේණිය සඳහා තොග මිලට කවර දමා සකස්කල පොත් ලබාදීම </li>
+                            	<li>පන්ති කාමර වල පිරිසිදු බව රැකගැනීමට අවශ්‍ය කොසු නොමිලේ ලබාදීම</li>
+                            	<li>පාසල් මිදුලෙහි අධික දූවිලි මැඩලීම සඳහා හෝස් බට සහ වතුර මල් ලබාදීම</li>
+				<li>විද්‍යාලීය තරු කඳවුර සඳහා දායකත්වය දැරීම</li>
+				<li>ප්‍රාථමික අංශයේ බිත්ති කබඩ් සවිකිරීම</li>
+				<li>පොසොන් නාට්‍ය දැක්ම පරිත්‍යාග</li>
+                            	<li>දරුවන්ගේ Bilingual Night Camp වැඩසටහන දායකත්වය දැරීම </li>
+				<li>ගුරු දිනය වෙනුවෙන් ත්‍යාග ලබාදීම </li>
+				<li>පොත් කියවීමේ කඳවුර වෙනුවෙන් පරිත්‍යාග</li>
+				<li>රන්ටැඹේ යාම හා ශිෂ්‍යභට කණ්ඩායම වෙනුවෙන් පරිත්‍යාග</li>
+                            	
+                      </ul>
+                  </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-year">2025</span>
+                        <h3>&nbsp;</h3>
+                        <ul>
+                       	  <li>තෛපොංගල් උත්සවය වෙනුවෙන් දායකත්වය ලබාදීම </li>
+                            	<li>L.V ජයවීර සහ D.D මුණසිංහ අනුස්මරණ බොක්සිං තරඟාවලිය සඳහා දායකත්වය ලබාදීම </li>
+                            	<li>ධීරනන්දයේ විශ්‍රාමික ගුරු මණ්ඩලයේ අවුරුදු උත්සවය සඳහා දායකත්වය ලබාදීම</li>
+                            	<li>වෙසක් උත්සවය වෙනුවෙන් දායකත්වය ලබාදීම</li>
+				<li>පොසොන් උත්සවය වෙනුවෙන් කඩල දන්සැල පැවැත්වීම</li>
+				<li>විද්‍යා ප්‍රදර්ශනය සඳහා දායකත්වය ලබාදීම</li>
+				<li>පෙරදිග තූර්යවාදන ඛණ්ඩය සඳහා දායකත්වය ලබාදීම</li>
+				<li>සමස්ථ ලංකා සංගීත තරඟය සඳහා දායකත්වය ලබාදීම</li>
+				<li>ලෝක ළමා දින සැමරුම සඳහා දායකත්වය ලබාදීම</li>
+				<li>සමස්ථලංකා පාසල් මලල ක්‍රීඩා උළෙල සඳහා සහභාගි වන දරුවන්ට දායකත්වය ලබාදීම</li>
+				<li>ලෝක ගුරු දින වැඩසටහන වෙනුවෙන් දිවා භෝජන සංග්‍රහය</li>
+				<li> ශිෂ්‍යභට කණ්ඩායම වෙනුවෙන් සහයෝගය ලබාදීම</li>
+				<li> විද්‍යාලීය මාධ්‍ය දිනය වෙනුවෙන් සහයෝගය ලබාදීම</li>
+				<li> විද්‍යාලීය ඉදිරිපිට ආරක්ෂක වැට ඉදිකිරීම</li>
+				<li> විද්‍යාලීය චිත්‍ර අංශයට රූපවාහිනී යන්ත්‍රයක් ලබාදීම</li>
+				<li> ගෘහවිද්‍යාගාරය සඳහා තිර රෙදි දැමීම </li>
+                      </ul>
+                  </div>
+                </div>
+            </div>
+        </div>
+			<div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="සංවර්ධන කාලරේඛාව" data-en="Development Timeline">සංවර්ධන කාලරේඛාව</h2>
+                    <p class="section-subtitle" data-si="ආදි ශිෂ්‍ය සංගමය විසින් 2026-2028 කාලසීමාවේ සිදුකිරීමට නියමිත කාර්යයන්" data-en="Tasks to be completed by the Alumni Association during 2026-2028.">ආදි ශිෂ්‍ය සංගමය විසින් 2026-2028 කාලසීමාවේ සිදුකිරීමට නියමිත කාර්යයන්</p>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="timeline-year">2026</span>
+                            <h3 data-si="ප්‍රථම අදියර" data-en="First Phase">ප්‍රථම අදියර</h3>
+                            <ul>
+                                <li data-si="පුස්තකාලය නවීකරණය කිරීම සහ පොත් පරිත්‍යාග" data-en="Library modernization and book donations">පුස්තකාලය නවීකරණය කිරීම සහ පොත් පරිත්‍යාග</li>
+                                <li data-si="පරිගණක රාමු 10ක් සහිත ICT පංතිකාමරයක් සැකසීම" data-en="ICT classroom with 10 computer units">පරිගණක රාමු 10ක් සහිත ICT පංතිකාමරයක් සැකසීම</li>
+                                <li data-si="දේශන ශාලාව සංස්කරණය කිරීම" data-en="Auditorium renovation">දේශන ශාලාව සංස්කරණය කිරීම</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="timeline-year">2027</span>
+                            <h3 data-si="වර්ධනයේ අදියර" data-en="Growth Phase">වර්ධනයේ අදියර</h3>
+                            <ul>
+                                <li data-si="විද්‍යාගාර සැකසුම් යතුරු ලබාදීම" data-en="Laboratory equipment provision">විද්‍යාගාර සැකසුම් යතුරු ලබාදීම</li>
+                                <li data-si="ක්‍රීඩා උපකරණ බෙදාහැරීම" data-en="Sports equipment distribution">ක්‍රීඩා උපකරණ බෙදාහැරීම</li>
+                                <li data-si="ශිෂ්‍යත්ව අරමුදල් පිහිටුවීම" data-en="Establishing scholarship funds">ශිෂ්‍යත්ව අරමුදල් පිහිටුවීම</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="timeline-year">2028</span>
+                            <h3 data-si="විස්තීර්ණ අදියර" data-en="Expansion Phase">විස්තීර්ණ අදියර</h3>
+                            <ul>
+                                <li data-si="ක්‍රීඩා පිටිය සංවර්ධනය ආරම්භ කිරීම" data-en="Sports ground development initiation">ක්‍රීඩා පිටිය සංවර්ධනය ආරම්භ කිරීම</li>
+                                <li data-si="පිහිණුම් තටාකය සඳහා අවශ්‍ය අවසර ලබාගැනීම" data-en="Obtaining permissions for swimming pool">පිහිණුම් තටාකය සඳහා අවශ්‍ය අවසර ලබාගැනීම</li>
+                                <li data-si="නව ගොඩනැගිලි ඉදිකිරීම් සඳහා ඉඩම් සොයාගැනීම" data-en="Finding land for new buildings">නව ගොඩනැගිලි ඉදිකිරීම් සඳහා ඉඩම් සොයාගැනීම</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section class="gallery" id="gallery">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="සංවර්ධන ඡායාරූප ගැලරිය" data-en="Development Photo Gallery">සංවර්ධන ඡායාරූප ගැලරිය</h2>
+                    <p class="section-subtitle" data-si="අපගේ සංවර්ධන කටයුතුවල දෘෂ්‍ය සටහන් - තවත් බලන්න ක්ලික් කරන්න" data-en="Visual records of our development activities - Click to view more" style="color: rgba(255,255,255,0.9);">අපගේ සංවර්ධන කටයුතුවල දෘෂ්‍ය සටහන් - තවත් බලන්න ක්ලික් කරන්න</p>
+                </div>
+
+                <div class="gallery-grid">
+                    <div class="gallery-item" onclick="openGalleryPage('library')">
+                        <span class="gallery-icon">📸</span>
+                        <span class="gallery-caption" data-si="පුස්තකාල නවීකරණය" data-en="Library Modernization">පුස්තකාල නවීකරණය</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                    <div class="gallery-item" onclick="openGalleryPage('computer')">
+                        <span class="gallery-icon">💻</span>
+                        <span class="gallery-caption" data-si="පරිගණක පංතිකාමරය" data-en="Computer Classroom">පරිගණක පංතිකාමරය</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                    <div class="gallery-item" onclick="openGalleryPage('sports')">
+                        <span class="gallery-icon">🏆</span>
+                        <span class="gallery-caption" data-si="ක්‍රීඩා උපකරණ බෙදාහැරීම" data-en="Sports Equipment Distribution">ක්‍රීඩා උපකරණ බෙදාහැරීම</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                    <div class="gallery-item" onclick="openGalleryPage('scholarship')">
+                        <span class="gallery-icon">🎓</span>
+                        <span class="gallery-caption" data-si="ශිෂ්‍යත්ව ප්‍රදානෝත්සවය" data-en="Scholarship Ceremony">ශිෂ්‍යත්ව ප්‍රදානෝත්සවය</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                    <div class="gallery-item" onclick="openGalleryPage('workshop')">
+                        <span class="gallery-icon">👨‍🏫</span>
+                        <span class="gallery-caption" data-si="වැඩමුළු පැවැත්වීම" data-en="Workshops Conducted">වැඩමුළු පැවැත්වීම</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                    <div class="gallery-item" onclick="openGalleryPage('meetings')">
+                        <span class="gallery-icon">🤝</span>
+                        <span class="gallery-caption" data-si="ආදි ශිෂ්‍ය රැස්වීම්" data-en="Alumni Meetings">ආදි ශිෂ්‍ය රැස්වීම්</span>
+                        <span class="gallery-arrow">→</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donors Section -->
+        <section class="donors" id="donors">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="හදවතින්ම ස්තූතිවන්ත වන්නාවූ දායකයින්" data-en="Heartfelt Thanks to Our Donors">හදවතින්ම ස්තූතිවන්ත වන්නාවූ දායකයින්</h2>
+                    <p class="section-subtitle" data-si="අපගේ සංවර්ධනය වෙනුවෙන් තනි තනිව හා ආයතනිකව දායකත්වය ලබාදුන් අය" data-en="Individuals and organizations who contributed to our development.">අපගේ සංවර්ධනය වෙනුවෙන් තනි තනිව හා ආයතනිකව දායකත්වය ලබාදුන් අය</p>
+                </div>
+
+                <div class="donor-categories">
+                    <div class="donor-category">
+                        <h3>🥇 <span data-si="ප්‍රධාන ආරාධිත දායකයින් (Principal Donors)" data-en="Principal Donors">ප්‍රධාන ආරාධිත දායකයින් (Principal Donors)</span></h3>
+                        <div class="donor-list">
+                            <span class="donor-tag">ආචාර්ය සම්පත් පෙරේරා (නවසීලන්තය)</span>
+                            <span class="donor-tag">මහාචාර්ය චන්ද්‍රිකා කුමාරසිංහ (ඕස්ට්‍රේලියාව)</span>
+                            <span class="donor-tag">CBL සමූහය</span>
+                        </div>
+                    </div>
+
+                    <div class="donor-category">
+                        <h3>🥈 <span data-si="රන් දායකයින් (Gold Contributors)" data-en="Gold Contributors">රන් දායකයින් (Gold Contributors)</span></h3>
+                        <div class="donor-list">
+                            <span class="donor-tag">සරත් ප්‍රනාන්දු (ඩුබායි)</span>
+                            <span class="donor-tag">ජයන්ති විජේසේකර (කැනඩාව)</span>
+                        </div>
+                    </div>
+
+                    <div class="donor-category">
+                        <h3>🥉 <span data-si="රිදී දායකයින් (Silver Supporters)" data-en="Silver Supporters">රිදී දායකයින් (Silver Supporters)</span></h3>
+                        <div class="donor-list">
+                            <span class="donor-tag">ප්‍රියාන්ත ප්‍රනාන්දු</span>
+                            <span class="donor-tag">සඳුන් ගුණවර්ධන</span>
+                            <span class="donor-tag" data-si="සහ තවත් බොහෝ ආදි ශිෂ්‍යයින්..." data-en="And many more alumni...">සහ තවත් බොහෝ ආදි ශිෂ්‍යයින්...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sponsorship Section -->
+        <section class="sponsorship">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-si="පාසලට ලබාදුන් අනුග්‍රහයන්" data-en="Sponsorships to the School">පාසලට ලබාදුන් අනුග්‍රහයන්</h2>
+                </div>
+
+                <div class="sponsor-grid">
+                    <div class="sponsor-card">
+                        <h3 data-si="විද්‍යා අංශය සංවර්ධනය" data-en="Science Department Development">විද්‍යා අංශය සංවර්ධනය</h3>
+                        <div class="sponsor-amount">රු. 5,00,000+</div>
+                        <small>🎓 <span data-si="දායකයා: ආචාර්ය එස්.ඒ. වික්‍රමසිංහ" data-en="Donor: Dr. S.A. Wickramasinghe">දායකයා: ආචාර්ය එස්.ඒ. වික්‍රමසිංහ</span></small>
+                    </div>
+
+                    <div class="sponsor-card">
+                        <h3 data-si="ක්‍රීඩා ක්ෂේත්‍රය සංවර්ධනය" data-en="Sports Field Development">ක්‍රීඩා ක්ෂේත්‍රය සංවර්ධනය</h3>
+                        <div class="sponsor-amount">රු. 3,50,000</div>
+                        <small>🏏 <span data-si="දායකයා: Old Dhieraanandians Sports Club" data-en="Donor: Old Dhieraanandians Sports Club">දායකයා: Old Dhieraanandians Sports Club</span></small>
+                    </div>
+
+                    <div class="sponsor-card">
+                        <h3 data-si="පුස්තකාල සම්පත්" data-en="Library Resources">පුස්තකාල සම්පත්</h3>
+                        <div class="sponsor-amount">පොත් 500+</div>
+                        <small>📚 <span data-si="දායකයා: 1995 සමාන්තර පන්තිය" data-en="Donor: Batch '95">දායකයා: 1995ආදිශිෂ්‍ය කණ්ඩායම</span></small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA Section -->
+        <section class="final-cta" id="join">
+            <div class="container">
+                <h2 data-si="ඔබේ පාසලට ආපසු එන්න" data-en="Come Back to Your School">ඔබේ පාසලට ආපසු එන්න</h2>
+                <p>
+                    <strong data-si="අදම ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමයට එක්වෙන්න!" data-en="Join the Sri Dhieraananda Alumni Association today!">අදම ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමයට එක්වෙන්න!</strong>
+                </p>
+
+                <div class="benefits-box">
+                    <h3 data-si="සාමාජිකත්ව ප්‍රයෝජන" data-en="Membership Benefits">සාමාජිකත්ව ප්‍රයෝජන</h3>
+                    <ul class="benefits-list">
+                        <li data-si="වාර්ෂික ආදි ශිෂ්‍ය රැස්වීම් සහ සාදවලට සහභාගිවීමේ අවස්ථාව" data-en="Opportunity to participate in annual alumni meetings">වාර්ෂික ආදි ශිෂ්‍ය රැස්වීම් සහ සාදවලට සහභාගිවීමේ අවස්ථාව</li>
+                        <li data-si="පාසලේ සංවර්ධන කටයුතුවලට සෘජුව දායක වීමේ හැකියාව" data-en="Ability to directly contribute to school development">පාසලේ සංවර්ධන කටයුතුවලට සෘජුව දායක වීමේ හැකියාව</li>
+                    </ul>
+                </div>
+
+                <a href="#" class="btn btn-primary" onclick="openModal(); return false;" style="font-size: 1.3rem; padding: 1.2rem 3rem;" data-si="අදම ආදි ශිෂ්‍ය සංගමයට එක්වෙන්න" data-en="Join Alumni Association Today">අදම ආදි ශිෂ්‍ය සංගමයට එක්වෙන්න</a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2026 <span data-si="ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමය. සියලු හිමිකම් ඇවිරිණි." data-en="Sri Dhieraananda College Alumni Association. All rights reserved.">ශ්‍රී ධීරානන්ද විදුහලේ ආදි ශිෂ්‍ය සංගමය. සියලු හිමිකම් ඇවිරිණි.</span></p>
+        </footer>
+
+    </div><!-- End Main Content -->
+
+    <!-- GALLERY PAGES (Separate Pages) -->
+
+    <!-- Library Page -->
+    <div class="gallery-page" id="page-library">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="පුස්තකාල නවීකරණය" data-en="Library Modernization">පුස්තකාල නවීකරණය</h1>
+            <p data-si="නවීකරණය කළ පුස්තකාලය සහ පොත් පරිත්‍යාග වැඩසටහන්" data-en="Modernized library and book donation programs">නවීකරණය කළ පුස්තකාලය සහ පොත් පරිත්‍යාග වැඩසටහන්</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-library" data-si="අපගේ පාසලේ පුස්තකාලය 2026 වසරේදී නවීකරණය කරන ලදී. නව පොත් 500කට වඩා පරිත්‍යාග කරන ලද අතර, පරිගණක පද්ධති තුනක් ස්ථාපනය කරන ලදී." data-en="Our school library was modernized in 2026. Over 500 new books were donated and three computer systems were installed.">
+                අපගේ පාසලේ පුස්තකාලය 2026 වසරේදී නවීකරණය කරන ලදී. නව පොත් 500කට වඩා පරිත්‍යාග කරන ලද අතර, පරිගණක පද්ධති තුනක් ස්ථාපනය කරන ලදී.
+            </div>
+            <div class="gallery-images-grid" id="images-library"></div>
+            <div class="admin-upload-box" id="upload-library" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('library', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Computer Lab Page -->
+    <div class="gallery-page" id="page-computer">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="පරිගණක පංතිකාමරය" data-en="Computer Classroom">පරිගණක පංතිකාමරය</h1>
+            <p data-si="නවීන පරිගණක පහසුකම් සහ ICT අධ්‍යාපනය" data-en="Modern computer facilities and ICT education">නවීන පරිගණක පහසුකම් සහ ICT අධ්‍යාපනය</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-computer" data-si="නවීන පරිගණක 10කින් සමන්විත ICT පංතිකාමරයක් සකස් කරන ලදී. අන්තර්ජාල පහසුකම් සහිතව පරිගණක අධ්‍යාපනය ලබාදීමට හැකියාව ලැබී ඇත." data-en="An ICT classroom equipped with 10 modern computers has been set up. It enables providing computer education with internet facilities.">
+                නවීන පරිගණක 10කින් සමන්විත ICT පංතිකාමරයක් සකස් කරන ලදී. අන්තර්ජාල පහසුකම් සහිතව පරිගණක අධ්‍යාපනය ලබාදීමට හැකියාව ලැබී ඇත.
+            </div>
+            <div class="gallery-images-grid" id="images-computer"></div>
+            <div class="admin-upload-box" id="upload-computer" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('computer', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sports Equipment Page -->
+    <div class="gallery-page" id="page-sports">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="ක්‍රීඩා උපකරණ බෙදාහැරීම" data-en="Sports Equipment Distribution">ක්‍රීඩා උපකරණ බෙදාහැරීම</h1>
+            <p data-si="දරුවන්ට ක්‍රීඩා උපකරණ බෙදාහැරීමේ වැඩසටහන්" data-en="Sports equipment distribution programs for children">දරුවන්ට ක්‍රීඩා උපකරණ බෙදාහැරීමේ වැඩසටහන්</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-sports" data-si="ක්‍රිකට්, බොක්සිං, පාපන්දු සහ වොලිබෝල් උපකරණ දරුවන්ට බෙදාහැරීම සිදුකරන ලදී. ක්‍රීඩා පුහුණුකරුවන්ගේ දීමනා ද ලබාදෙනු ලැබීය." data-en="Cricket, boxing, football, and volleyball equipment were distributed to children. Coaches' allowances were also provided.">
+                ක්‍රිකට්, බොක්සිං, පාපන්දු සහ වොලිබෝල් උපකරණ දරුවන්ට බෙදාහැරීම සිදුකරන ලදී. ක්‍රීඩා පුහුණුකරුවන්ගේ දීමනා ද ලබාදෙනු ලැබීය.
+            </div>
+            <div class="gallery-images-grid" id="images-sports"></div>
+            <div class="admin-upload-box" id="upload-sports" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('sports', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scholarship Page -->
+    <div class="gallery-page" id="page-scholarship">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="ශිෂ්‍යත්ව ප්‍රදානෝත්සවය" data-en="Scholarship Ceremony">ශිෂ්‍යත්ව ප්‍රදානෝත්සවය</h1>
+            <p data-si="දක්ෂ ශිෂ්‍යයින්ට ශිෂ්‍යත්ව ප්‍රදානය" data-en="Awarding scholarships to talented students">දක්ෂ ශිෂ්‍යයින්ට ශිෂ්‍යත්ව ප්‍රදානය</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-scholarship" data-si="පාසලේ දක්ෂ ශිෂ්‍යයින් 50 දෙනෙකුට වාර්ෂික ශිෂ්‍යත්ව ප්‍රදානය කිරීම සිදුකරන ලදී. මෙමගින් දරුවන්ගේ අධ්‍යාපනික දියුණුවට මහත් සේ උපකාරී විය." data-en="Annual scholarships were awarded to 50 talented students in the school. This greatly helped the educational progress of the children.">
+                පාසලේ දක්ෂ ශිෂ්‍යයින් 50 දෙනෙකුට වාර්ෂික ශිෂ්‍යත්ව ප්‍රදානය කිරීම සිදුකරන ලදී. මෙමගින් දරුවන්ගේ අධ්‍යාපනික දියුණුවට මහත් සේ උපකාරී විය.
+            </div>
+            <div class="gallery-images-grid" id="images-scholarship"></div>
+            <div class="admin-upload-box" id="upload-scholarship" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('scholarship', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workshop Page -->
+    <div class="gallery-page" id="page-workshop">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="වැඩමුළු පැවැත්වීම" data-en="Workshops Conducted">වැඩමුළු පැවැත්වීම</h1>
+            <p data-si="වෘත්තීය මඟපෙන්වීම සහ නිපුණතා වර්ධන වැඩමුළු" data-en="Career guidance and skill development workshops">වෘත්තීය මඟපෙන්වීම සහ නිපුණතා වර්ධන වැඩමුළු</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-workshop" data-si="ආදි ශිෂ්‍යයින් විසින් වෘත්තීය මඟපෙන්වීමේ වැඩමුළු, නායකත්ව පුහුණුව සහ නිපුණතා වර්ධන වැඩමුළු පවත්වන ලදී." data-en="Alumni conducted career guidance workshops, leadership training, and skill development workshops.">
+                ආදි ශිෂ්‍යයින් විසින් වෘත්තීය මඟපෙන්වීමේ වැඩමුළු, නායකත්ව පුහුණුව සහ නිපුණතා වර්ධන වැඩමුළු පවත්වන ලදී.
+            </div>
+            <div class="gallery-images-grid" id="images-workshop"></div>
+            <div class="admin-upload-box" id="upload-workshop" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('workshop', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alumni Meetings Page -->
+    <div class="gallery-page" id="page-meetings">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 data-si="ආදි ශිෂ්‍ය රැස්වීම්" data-en="Alumni Meetings">ආදි ශිෂ්‍ය රැස්වීම්</h1>
+            <p data-si="වාර්ෂික රැස්වීම් සහ ආදි ශිෂ්‍ය එකමුතුව" data-en="Annual meetings and alumni gatherings">වාර්ෂික රැස්වීම් සහ ආදි ශිෂ්‍ය එකමුතුව</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="desc-meetings" data-si="දේශීය හා විදේශගත ආදි ශිෂ්‍යයින්ගේ වාර්ෂික රැස්වීම් සහ සම්මන්ත්‍රණ පැවැත්වීම. මෙමගින් පාසල් සංවර්ධනයට උපදෙස් ලබාගැනීම සිදුකෙරේ." data-en="Annual meetings and conferences of local and international alumni are held. This helps gather advice for school development.">
+                දේශීය හා විදේශගත ආදි ශිෂ්‍යයින්ගේ වාර්ෂික රැස්වීම් සහ සම්මන්ත්‍රණ පැවැත්වීම. මෙමගින් පාසල් සංවර්ධනයට උපදෙස් ලබාගැනීම සිදුකෙරේ.
+            </div>
+            <div class="gallery-images-grid" id="images-meetings"></div>
+            <div class="admin-upload-box" id="upload-meetings" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('meetings', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Event Detail Page -->
+    <div class="gallery-page" id="page-latest-event">
+        <div class="gallery-page-header">
+            <a href="#" class="back-btn" onclick="showMainPage(); return false;">← <span data-si="ආපසු" data-en="Back">ආපසු</span></a>
+            <h1 id="latestEventPageTitle" data-si="නවතම සිදුවීම" data-en="Latest Event">නවතම සිදුවීම</h1>
+            <p data-si="අලුත්ම තොරතුරු සහ ඡායාරූප" data-en="Latest news and photos">අලුත්ම තොරතුරු සහ ඡායාරූප</p>
+        </div>
+        <div class="gallery-page-content">
+            <div class="gallery-description" id="latestEventFullDesc">
+                <!-- Content loaded from Firebase -->
+            </div>
+            <div class="gallery-images-grid" id="images-latest-event"></div>
+            <div class="admin-upload-box" id="upload-latest-event" style="display: none;">
+                <h3 data-si="නව ඡායාරූප ඇතුලත් කරන්න" data-en="Add New Images">නව ඡායාරූප ඇතුලත් කරන්න</h3>
+                <div class="upload-btn-wrapper">
+                    <button class="upload-btn">📤 <span data-si="Upload Images" data-en="Upload Images">Upload Images</span></button>
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryImages('latest-event', this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Section -->
+    <section id="admin-section" style="display: none; padding: 2rem 5%; background: #f8f9fa; margin-top: 70px;">
+        <div class="container">
+            <div class="admin-panel" style="display: block;">
+                <div class="admin-header">
+                    <div>
+                        <h2 style="color: var(--primary); margin-bottom: 0.5rem;">📊 <span data-si="සාමාජිකයින්ගේ දත්ත (Firebase Database)" data-en="Member Data (Firebase Database)">සාමාජිකයින්ගේ දත්ත (Firebase Database)</span></h2>
+                        <p style="color: #666;"><span data-si="Real-time updates සමඟින්" data-en="With real-time updates">Real-time updates සමඟින්</span> | <span id="recordCount">0</span> records</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button onclick="exportData()" class="btn btn-primary" style="font-size: 0.9rem; padding: 0.6rem 1.2rem;">📥 <span data-si="Excel Export" data-en="Excel Export">Excel Export</span></button>
+                        <button onclick="logoutAdmin()" class="btn btn-secondary" style="font-size: 0.9rem; padding: 0.6rem 1.2rem; background: var(--accent); color: white;">🚪 <span data-si="Logout" data-en="Logout">Logout</span></button>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="membersTable">
+                        <thead>
+                            <tr>
+                                <th data-si="දිනය" data-en="Date">දිනය</th>
+                                <th data-si="නම" data-en="Name">නම</th>
+                                <th data-si="NIC/Passport" data-en="NIC/Passport">NIC/Passport</th>
+                                <th data-si="දුරකථන" data-en="Phone">දුරකථන</th>
+                                <th data-si="Batch" data-en="Batch">Batch</th>
+                                <th data-si="ඇතුලත්වීමේ අංකය" data-en="Ad. No">ඇතුලත්වීමේ අංකය</th>
+                                <th data-si="රට" data-en="Country">රට</th>
+                                <th data-si="මුදල" data-en="Amount">මුදල</th>
+                                <th data-si="ස්ථිතිය" data-en="Status">ස්ථිතිය</th>
+                                <th data-si="ක්‍රියා" data-en="Actions">ක්‍රියා</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 2rem; color: #999;">
+                                    🔄 <span data-si="දත්ත ලබාගනිමින්..." data-en="Loading data...">දත්ත ලබාගනිමින්...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Membership Modal -->
+    <div id="membershipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-si="📝 ආදි ශිෂ්‍ය සාමාජිකත්ව අයදුම්පත්‍රය" data-en="📝 Alumni Membership Application">📝 ආදි ශිෂ්‍ය සාමාජිකත්ව අයදුම්පත්‍රය</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+
+            <div class="modal-body">
+                <!-- Bank Information Box -->
+                <div class="bank-info-box">
+                    <div class="bank-info-title" data-si="🏦 බැංකු ගිණුම් තොරතුරු" data-en="🏦 Bank Account Details">🏦 බැංකු ගිණුම් තොරතුරු</div>
+                    <div class="bank-detail-row">
+                        <span class="bank-detail-label" data-si="ගිණුම් අංකය:" data-en="Account Number:">ගිණුම් අංකය:</span>
+                        <span class="bank-detail-value">123456789</span>
+                    </div>
+                    <div class="bank-detail-row">
+                        <span class="bank-detail-label" data-si="බැංකුව:" data-en="Bank:">බැංකුව:</span>
+                        <span class="bank-detail-value" data-si="මහජන බැංකුව" data-en="People's Bank">මහජන බැංකුව</span>
+                    </div>
+                    <div class="bank-detail-row">
+                        <span class="bank-detail-label" data-si="ශාඛාව:" data-en="Branch:">ශාඛාව:</span>
+                        <span class="bank-detail-value" data-si="පිළිමතලාව" data-en="Pilimathalawa">පිළිමතලාව</span>
+                    </div>
+                    <div class="bank-detail-row">
+                        <span class="bank-detail-label" data-si="ගිණුම් හිමියා:" data-en="Account Holder:">ගිණුම් හිමියා:</span>
+                        <span class="bank-detail-value" data-si="ශ්‍රී ධීරානන්ද ආදි ශිෂ්‍ය සංගමය" data-en="Sri Dhieraananda OSA">ශ්‍රී ධීරානන්ද ආදි ශිෂ්‍ය සංගමය</span>
+                    </div>
+                </div>
+
+                <div class="form-note">
+                    📌 <span data-si="කරුණාකර ඉහත බැංකු ගිණුමට මුදල් තැන්පත් කර, රිසිට් පත upload කරන්න. ඔබගේ NIC/Passport අංකය අනිවාර්යයෙන් සඳහන් කළ යුතුය." data-en="Please deposit money to the above bank account and upload the receipt. Your NIC/Passport number is mandatory.">කරුණාකර ඉහත බැංකු ගිණුමට මුදල් තැන්පත් කර, රිසිට් පත upload කරන්න. ඔබගේ NIC/Passport අංකය අනිවාර්යයෙන් සඳහන් කළ යුතුය.</span>
+                </div>
+
+                <div class="success-msg" id="successMsg">
+                    ✅ <span data-si="සාර්ථකයි!" data-en="Success!">සාර්ථකයි!</span>
+                </div>
+
+                <div class="error-msg" id="errorMsg">
+                    ❌ <span data-si="දෝෂයක් ඇති විය." data-en="An error occurred.">දෝෂයක් ඇති විය.</span>
+                </div>
+
+                <form id="membershipForm" onsubmit="return handleSubmit(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-si="සම්පූර්ණ නම" data-en="Full Name">සම්පූර්ණ නම <span class="required">*</span></label>
+                            <input type="text" name="full_name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-si="NIC / Passport අංකය" data-en="NIC / Passport Number">NIC / Passport අංකය <span class="required">*</span></label>
+                            <input type="text" name="nic_passport" class="form-control" required placeholder="200012345678 / N1234567">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-si="දුරකථන අංකය" data-en="Phone Number">දුරකථන අංකය <span class="required">*</span></label>
+                            <input type="tel" name="phone" class="form-control" required pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-group">
+                            <label data-si="විද්‍යුත් තැපෑල" data-en="Email">විද්‍යුත් තැපෑල <span class="required">*</span></label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-si="පාසලෙන් ඉවත්වූ වසර (Batch)" data-en="Year Left School (Batch)">පාසලෙන් ඉවත්වූ වසර (Batch) <span class="required">*</span></label>
+                            <input type="number" name="batch_year" class="form-control" required min="1950" max="2025">
+                        </div>
+                        <div class="form-group">
+                            <label data-si="ඇතුලත්වීමේ අංකය (Optional)" data-en="Admission Number (Optional)">ඇතුලත්වීමේ අංකය (Optional)</label>
+                            <input type="text" name="admission_no" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-si="වෘත්තිය / රැකියාව" data-en="Occupation">වෘත්තිය / රැකියාව</label>
+                            <input type="text" name="occupation" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label data-si="රට" data-en="Country">රට</label>
+                            <input type="text" name="country" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-si="දායකත්ව මුදල (රු.)" data-en="Donation Amount (Rs.)">දායකත්ව මුදල (රු.) <span class="required">*</span></label>
+                            <input type="number" name="donation_amount" class="form-control" required min="100">
+                        </div>
+                        <div class="form-group">
+                            <label data-si="වර්තමාන ලිපිනය" data-en="Current Address">වර්තමාන ලිපිනය <span class="required">*</span></label>
+                            <textarea name="address" class="form-control" rows="1" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-si="බැංකු රිසිට් පත Upload" data-en="Upload Bank Receipt">බැංකු රිසිට් පත Upload <span class="required">*</span></label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" name="bank_receipt" id="receiptFile" class="file-upload-input" accept="image/*" required onchange="updateFileName(this)">
+                            <label for="receiptFile" class="file-upload-label">
+                                📎 <span data-si="රිසිට් පත තෝරන්න" data-en="Select Receipt">රිසිට් පත තෝරන්න</span>
+                            </label>
+                            <div id="fileNameDisplay" class="file-name-display"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-si="අමතර විස්තර" data-en="Additional Details">අමතර විස්තර</label>
+                        <textarea name="message" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="loader" id="formLoader"></div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        📤 <span data-si="Submit කරන්න" data-en="Submit">Submit කරන්න</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Language Management
+        let currentLang = 'si';
+
+        function switchLanguage(lang) {
+            currentLang = lang;
+
+            document.getElementById('btn-si').classList.toggle('active', lang === 'si');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+            document.querySelectorAll('[data-si][data-en]').forEach(element => {
+                if (element.hasAttribute(`data-${lang}`)) {
+                    element.textContent = element.getAttribute(`data-${lang}`);
+                }
+            });
+
+            localStorage.setItem('preferredLang', lang);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLang');
+            if (savedLang) switchLanguage(savedLang);
+        });
+
+        // Page Navigation
+        function showMainPage() {
+            document.getElementById('mainContent').classList.remove('hidden');
+            document.querySelectorAll('.gallery-page').forEach(page => {
+                page.style.display = 'none';
+            });
+            document.getElementById('admin-section').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        function openGalleryPage(type) {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById(`page-${type}`).style.display = 'block';
+            loadGalleryImages(type);
+            if (isAdminLoggedIn) {
+                document.getElementById(`upload-${type}`).style.display = 'block';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function openLatestEventDetail() {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('page-latest-event').style.display = 'block';
+            loadGalleryImages('latest-event');
+            if (isAdminLoggedIn) {
+                document.getElementById('upload-latest-event').style.display = 'block';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('membershipModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('membershipModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        // Admin Authentication
+        let isAdminLoggedIn = false;
+
+        async function loginAdmin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                await window.firebaseAuth.signInWithEmailAndPassword(window.auth, email, password);
+                isAdminLoggedIn = true;
+                closeLoginModal();
+                showAdminPanel();
+                // Show admin controls in latest event box
+                document.getElementById('latestEventAdmin').style.display = 'block';
+            } catch (error) {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logoutAdmin() {
+            window.firebaseAuth.signOut(window.auth).then(() => {
+                isAdminLoggedIn = false;
+                document.getElementById('latestEventAdmin').style.display = 'none';
+                showMainPage();
+            });
+        }
+
+        function showAdminPanel() {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.querySelectorAll('.gallery-page').forEach(page => page.style.display = 'none');
+            document.getElementById('admin-section').style.display = 'block';
+            loadData();
+        }
+
+        window.firebaseAuth.onAuthStateChanged(window.auth, (user) => {
+            isAdminLoggedIn = !!user;
+            if (user) {
+                document.getElementById('latestEventAdmin').style.display = 'block';
+            } else {
+                document.getElementById('latestEventAdmin').style.display = 'none';
+            }
+        });
+
+        // Quick Update Latest Event from Hero Section
+        async function quickUpdateLatestEvent() {
+            const title = document.getElementById('adminEventTitleInput').value;
+            const desc = document.getElementById('adminEventDescInput').value;
+            const imageFile = document.getElementById('adminEventImageInput').files[0];
+
+            if (!title && !desc && !imageFile) {
+                alert('Please fill at least one field');
+                return;
+            }
+
+            try {
+                let imageURL = null;
+                if (imageFile) {
+                    const storageRef = window.storageRef.ref(window.storage, `events/latest_${Date.now()}_${imageFile.name}`);
+                    await window.storageRef.uploadBytes(storageRef, imageFile);
+                    imageURL = await window.storageRef.getDownloadURL(storageRef);
+                }
+
+                const updateData = {
+                    updatedAt: window.firestore.serverTimestamp()
+                };
+
+                if (title) {
+                    updateData.title = title;
+                    document.getElementById('latestEventTitle').textContent = title;
+                    document.getElementById('latestEventTitle').setAttribute('data-si', title);
+                    document.getElementById('latestEventTitle').setAttribute('data-en', title);
+                }
+                if (desc) {
+                    updateData.shortDescription = desc;
+                    document.getElementById('latestEventDesc').textContent = desc;
+                    document.getElementById('latestEventDesc').setAttribute('data-si', desc);
+                    document.getElementById('latestEventDesc').setAttribute('data-en', desc);
+                }
+                if (imageURL) {
+                    updateData.imageURL = imageURL;
+                    document.getElementById('latestEventImg').src = imageURL;
+                }
+
+                await window.firestore.setDoc(
+                    window.firestore.doc(window.db, 'latestEvent', 'current'),
+                    updateData,
+                    { merge: true }
+                );
+
+                alert('✅ Updated successfully!');
+                document.getElementById('adminEventTitleInput').value = '';
+                document.getElementById('adminEventDescInput').value = '';
+                document.getElementById('adminEventImageInput').value = '';
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Gallery Image Management
+        async function uploadGalleryImages(category, input) {
+            if (!input.files || input.files.length === 0) return;
+
+            for (const file of Array.from(input.files)) {
+                try {
+                    const timestamp = Date.now();
+                    const fileName = `gallery/${category}/${timestamp}_${file.name}`;
+                    const storageRef = window.storageRef.ref(window.storage, fileName);
+
+                    await window.storageRef.uploadBytes(storageRef, file);
+                    const imageURL = await window.storageRef.getDownloadURL(storageRef);
+
+                    await window.firestore.addDoc(
+                        window.firestore.collection(window.db, 'gallery'),
+                        {
+                            category: category,
+                            imageURL: imageURL,
+                            uploadedAt: window.firestore.serverTimestamp()
+                        }
+                    );
+                } catch (error) {
+                    console.error('Upload error:', error);
+                }
+            }
+
+            input.value = '';
+            alert(currentLang === 'si' ? 'ඡායාරූප upload කරන ලදී!' : 'Images uploaded successfully!');
+        }
+
+        function loadGalleryImages(category) {
+            const container = document.getElementById(`images-${category}`);
+
+            const q = window.firestore.query(
+                window.firestore.collection(window.db, 'gallery'),
+                window.firestore.orderBy('uploadedAt', 'desc')
+            );
+
+            window.firestore.onSnapshot(q, (snapshot) => {
+                container.innerHTML = '';
+                let hasImages = false;
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    if (data.category === category) {
+                        hasImages = true;
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'gallery-img-wrapper';
+
+                        const img = document.createElement('img');
+                        img.src = data.imageURL;
+                        img.onclick = () => window.open(data.imageURL, '_blank');
+
+                        wrapper.appendChild(img);
+
+                        if (isAdminLoggedIn) {
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'gallery-img-delete';
+                            deleteBtn.innerHTML = '🗑️';
+                            deleteBtn.onclick = (e) => {
+                                e.stopPropagation();
+                                deleteGalleryImage(doc.id, data.imageURL);
+                            };
+                            wrapper.appendChild(deleteBtn);
+                        }
+
+                        container.appendChild(wrapper);
+                    }
+                });
+
+                if (!hasImages) {
+                    container.innerHTML = `<p style="text-align: center; color: #999; grid-column: 1/-1; padding: 3rem;">${currentLang === 'si' ? 'තවමත් ඡායාරූප නැත' : 'No images yet'}</p>`;
+                }
+            });
+        }
+
+        async function deleteGalleryImage(docId, imageURL) {
+            if (!confirm(currentLang === 'si' ? 'මකාදැමීමට අවශ්‍යද?' : 'Are you sure?')) return;
+
+            try {
+                const fileRef = window.storageRef.ref(window.storage, imageURL);
+                await window.storageRef.deleteObject(fileRef).catch(() => {});
+                await window.firestore.deleteDoc(window.firestore.doc(window.db, 'gallery', docId));
+            } catch (error) {
+                console.error('Delete error:', error);
+            }
+        }
+
+        // Latest Event Loading
+        function loadLatestEvent() {
+            const docRef = window.firestore.doc(window.db, 'latestEvent', 'current');
+            window.firestore.onSnapshot(docRef, (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    if (data.title) {
+                        document.getElementById('latestEventTitle').textContent = data.title;
+                        document.getElementById('latestEventTitle').setAttribute('data-si', data.title);
+                        document.getElementById('latestEventTitle').setAttribute('data-en', data.title);
+                    }
+                    if (data.shortDescription) {
+                        document.getElementById('latestEventDesc').textContent = data.shortDescription;
+                        document.getElementById('latestEventDesc').setAttribute('data-si', data.shortDescription);
+                        document.getElementById('latestEventDesc').setAttribute('data-en', data.shortDescription);
+                    }
+                    if (data.imageURL) {
+                        document.getElementById('latestEventImg').src = data.imageURL;
+                    }
+                    if (data.fullDescription) {
+                        document.getElementById('latestEventFullDesc').textContent = data.fullDescription;
+                    }
+                }
+            });
+        }
+
+        // Membership Form Submission
+        async function handleSubmit(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const loader = document.getElementById('formLoader');
+
+            submitBtn.disabled = true;
+            loader.style.display = 'block';
+
+            try {
+                const formData = new FormData(e.target);
+                const file = formData.get('bank_receipt');
+
+                let fileURL = '';
+                if (file && file.size > 0) {
+                    const fileName = `receipts/${Date.now()}_${file.name}`;
+                    const storageRef = window.storageRef.ref(window.storage, fileName);
+                    await window.storageRef.uploadBytes(storageRef, file);
+                    fileURL = await window.storageRef.getDownloadURL(storageRef);
+                }
+
+                await window.firestore.addDoc(
+                    window.firestore.collection(window.db, 'members'),
+                    {
+                        fullName: formData.get('full_name'),
+                        nicPassport: formData.get('nic_passport'),
+                        phone: formData.get('phone'),
+                        email: formData.get('email'),
+                        batchYear: parseInt(formData.get('batch_year')),
+                        admissionNo: formData.get('admission_no') || '',
+                        occupation: formData.get('occupation') || '',
+                        country: formData.get('country') || 'Sri Lanka',
+                        donationAmount: parseFloat(formData.get('donation_amount')),
+                        address: formData.get('address'),
+                        message: formData.get('message') || '',
+                        receiptURL: fileURL,
+                        status: 'Pending',
+                        submittedAt: window.firestore.serverTimestamp()
+                    }
+                );
+
+                document.getElementById('successMsg').style.display = 'block';
+                e.target.reset();
+                setTimeout(closeModal, 3000);
+
+            } catch (error) {
+                document.getElementById('errorMsg').style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                loader.style.display = 'none';
+            }
+
+            return false;
+        }
+
+        // Admin Data Loading
+        function loadData() {
+            const tableBody = document.getElementById('tableBody');
+
+            const q = window.firestore.query(
+                window.firestore.collection(window.db, 'members'),
+                window.firestore.orderBy('submittedAt', 'desc')
+            );
+
+            window.firestore.onSnapshot(q, (snapshot) => {
+                document.getElementById('recordCount').textContent = snapshot.size;
+                tableBody.innerHTML = '';
+
+                if (snapshot.empty) {
+                    tableBody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 2rem;">${currentLang === 'si' ? 'දත්ත නැත' : 'No data'}</td></tr>`;
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const date = data.submittedAt ? new Date(data.submittedAt.toDate()).toLocaleDateString() : 'N/A';
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${date}</td>
+                        <td><strong>${data.fullName}</strong><br><small>${data.email}</small></td>
+                        <td>${data.nicPassport || '-'}</td>
+                        <td>${data.phone}</td>
+                        <td>${data.batchYear}</td>
+                        <td>${data.admissionNo || '-'}</td>
+                        <td>${data.country}</td>
+                        <td>රු. ${data.donationAmount}</td>
+                        <td><span class="badge ${data.status === 'Approved' ? 'badge-success' : 'badge-pending'}">${data.status}</span></td>
+                        <td>
+                            <button onclick="updateStatus('${doc.id}', '${data.status === 'Pending' ? 'Approved' : 'Pending'}')" class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;">
+                                ${data.status === 'Pending' ? '✓' : '↩'}
+                            </button>
+                            ${data.receiptURL ? `<a href="${data.receiptURL}" target="_blank" class="receipt-link" style="margin-left: 0.5rem;">📄</a>` : ''}
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+        }
+
+        async function updateStatus(docId, newStatus) {
+            try {
+                await window.firestore.updateDoc(
+                    window.firestore.doc(window.db, 'members', docId),
+                    { status: newStatus }
+                );
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Export Data
+        function exportData() {
+            const q = window.firestore.query(
+                window.firestore.collection(window.db, 'members'),
+                window.firestore.orderBy('submittedAt', 'desc')
+            );
+
+            window.firestore.onSnapshot(q, (snapshot) => {
+                let csv = 'Date,Name,NIC/Passport,Phone,Email,Batch,AdmissionNo,Occupation,Country,Amount,Status,Receipt\n';
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const date = data.submittedAt ? new Date(data.submittedAt.toDate()).toLocaleString() : 'N/A';
+                    csv += `"${date}","${data.fullName}","${data.nicPassport || ''}","${data.phone}","${data.email}","${data.batchYear}","${data.admissionNo || ''}","${data.occupation || ''}","${data.country}","${data.donationAmount}","${data.status}","${data.receiptURL || ''}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'alumni_members.csv';
+                a.click();
+            }, { onlyOnce: true });
+        }
+
+        // Utility Functions
+        function updateFileName(input) {
+            const display = document.getElementById('fileNameDisplay');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                display.textContent = (currentLang === 'si' ? '✅ තෝරාගත්: ' : '✅ Selected: ') + file.name;
+                display.style.display = 'block';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLatestEvent();
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                if (this.getAttribute('onclick')) return;
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+
+</html>
